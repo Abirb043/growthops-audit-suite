@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GrowthOps — IT Consulting & Digital Marketing Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1f2937;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --ok: #22c55e;
+      --warn: #eab308;
+      --danger: #ef4444;
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 1.1rem;
+    }
+    h1 { font-size: 1.35rem; margin: 0; }
+    .subtitle { color: var(--muted); font-size: 0.85rem; }
+    .btn {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; border: none;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .tab {
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      padding: 9px 16px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
+    }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px;
+    }
+    .card-title { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+    .metric { font-size: 1.85rem; font-weight: 700; }
+    .metric-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    .bar-row { margin-bottom: 14px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 5px; }
+    .bar-track { height: 12px; background: var(--surface-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; transition: width 0.3s ease; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; color: #fff; }
+    .sev-CRITICAL { background: #dc2626; }
+    .sev-HIGH { background: #ea580c; }
+    .sev-MEDIUM { background: #ca8a04; }
+    .sev-LOW { background: #2563eb; }
+    .slider-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 6px; color: var(--muted); }
+    .field label strong { color: var(--text); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    input[type="text"], input[type="url"], select {
+      width: 100%; padding: 9px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 0.9rem;
+    }
+    .output-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.84rem; word-break: break-all; margin-top: 12px;
+    }
+    .two-col { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
+    @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .danger { color: var(--danger); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">GO</div>
+        <div>
+          <h1>GrowthOps Audit &amp; Analytics Suite</h1>
+          <div class="subtitle">IT Consulting • Technical SEO • Multi-Touch Attribution • Unit Economics</div>
+        </div>
+      </div>
+      <button class="btn" id="themeToggle">Toggle Theme</button>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="audit">Executive Audit</button>
+      <button class="tab" data-tab="attribution">Attribution Lab</button>
+      <button class="tab" data-tab="roi">ROI &amp; Unit Economics</button>
+      <button class="tab" data-tab="utm">UTM Builder</button>
+    </div>
+
+    <!-- AUDIT TAB -->
+    <section class="panel active" id="panel-audit">
+      <div class="grid">
+        <div class="card">
+          <div class="card-title">Overall Health</div>
+          <div class="metric warn">68<span style="font-size:1rem;color:var(--muted)">/100</span></div>
+          <div class="metric-sub">Weighted SEO, UX/A11y &amp; Security</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Technical SEO</div>
+          <div class="metric ok">74<span style="font-size:1rem;color:var(--muted)">/100</span></div>
+          <div class="metric-sub">Meta tags, schema &amp; headings</div>
+        </div>
+        <div class="card">
+          <div class="card-title">UX &amp; Accessibility</div>
+          <div class="metric warn">66<span style="font-size:1rem;color:var(--muted)">/100</span></div>
+          <div class="metric-sub">Alt text, landmarks, CLS dims</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Security Posture</div>
+          <div class="metric danger">62<span style="font-size:1rem;color:var(--muted)">/100</span></div>
+          <div class="metric-sub">HTTPS, HSTS, CSP &amp; headers</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <h2 style="margin:0;font-size:1.05rem;">Prioritized Client Remediation Roadmap</h2>
+          <select id="severityFilter" style="width:auto;min-width:150px;">
+            <option value="ALL">All Severities</option>
+            <option value="CRITICAL">Critical</option>
+            <option value="HIGH">High</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="LOW">Low</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Severity</th><th>Category</th><th>Finding</th><th>Recommendation</th><th>Impact / Effort</th></tr>
+            </thead>
+            <tbody id="auditRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTRIBUTION TAB -->
+    <section class="panel" id="panel-attribution">
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0;font-size:1.05rem;">Multi-Touch Attribution Model Comparison</h2>
+            <div class="subtitle">Sample dataset: 20 customer journeys ($28,450 total attributed revenue)</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" id="modelButtons"></div>
+        </div>
+        <div id="attributionBars"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Consulting Takeaway</div>
+        <p id="modelInsight" style="margin:4px 0 0;font-size:0.92rem;color:var(--muted);"></p>
+      </div>
+    </section>
+
+    <!-- ROI TAB -->
+    <section class="panel" id="panel-roi">
+      <div class="two-col">
+        <div class="card">
+          <h2 style="margin:0 0 14px;font-size:1.05rem;">Interactive Campaign Simulator</h2>
+          <div class="slider-grid">
+            <div class="field">
+              <label>Monthly Ad Spend <strong id="lblSpend">$10,000</strong></label>
+              <input type="range" id="inSpend" min="1000" max="100000" step="500" value="10000" />
+            </div>
+            <div class="field">
+              <label>Avg CPC <strong id="lblCpc">$2.50</strong></label>
+              <input type="range" id="inCpc" min="0.2" max="15" step="0.1" value="2.5" />
+            </div>
+            <div class="field">
+              <label>Conversion Rate (CVR) <strong id="lblCvr">3.2%</strong></label>
+              <input type="range" id="inCvr" min="0.5" max="12" step="0.1" value="3.2" />
+            </div>
+            <div class="field">
+              <label>Avg Order / Deal Value <strong id="lblAov">$180</strong></label>
+              <input type="range" id="inAov" min="20" max="2000" step="10" value="180" />
+            </div>
+            <div class="field">
+              <label>Gross Margin <strong id="lblMargin">70%</strong></label>
+              <input type="range" id="inMargin" min="15" max="95" step="1" value="70" />
+            </div>
+            <div class="field">
+              <label>Avg Retention (months) <strong id="lblRetention">6</strong></label>
+              <input type="range" id="inRetention" min="1" max="36" step="1" value="6" />
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2 style="margin:0 0 14px;font-size:1.05rem;">Projected Unit Economics</h2>
+          <div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:0;">
+            <div>
+              <div class="card-title">Clicks / Conversions</div>
+              <div class="metric" style="font-size:1.45rem;" id="outVolume">—</div>
+            </div>
+            <div>
+              <div class="card-title">Projected Revenue</div>
+              <div class="metric" style="font-size:1.45rem;" id="outRev">—</div>
+            </div>
+            <div>
+              <div class="card-title">ROAS (vs Break-Even)</div>
+              <div class="metric" style="font-size:1.45rem;" id="outRoas">—</div>
+              <div class="metric-sub" id="outBeRoas">—</div>
+            </div>
+            <div>
+              <div class="card-title">CAC / Gross Profit LTV</div>
+              <div class="metric" style="font-size:1.45rem;" id="outCacLtv">—</div>
+              <div class="metric-sub" id="outRatio">—</div>
+            </div>
+            <div>
+              <div class="card-title">Net Gross Profit</div>
+              <div class="metric" style="font-size:1.45rem;" id="outProfit">—</div>
+            </div>
+            <div>
+              <div class="card-title">Payback Period</div>
+              <div class="metric" style="font-size:1.45rem;" id="outPayback">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UTM TAB -->
+    <section class="panel" id="panel-utm">
+      <div class="card">
+        <h2 style="margin:0 0 14px;font-size:1.05rem;">GA4-Ready UTM Governance Builder</h2>
+        <div class="slider-grid">
+          <div class="field">
+            <label>Landing Page URL</label>
+            <input type="url" id="utmBase" value="https://example.com/consulting-audit" />
+          </div>
+          <div class="field">
+            <label>utm_source (e.g. linkedin, google, newsletter)</label>
+            <input type="text" id="utmSource" value="linkedin" />
+          </div>
+          <div class="field">
+            <label>utm_medium (e.g. cpc, organic_social, email)</label>
+            <input type="text" id="utmMedium" value="paid_social" />
+          </div>
+          <div class="field">
+            <label>utm_campaign (e.g. q4_audit_promo)</label>
+            <input type="text" id="utmCampaign" value="q4_it_audit_launch" />
+          </div>
+          <div class="field">
+            <label>utm_content (optional ad variant)</label>
+            <input type="text" id="utmContent" value="carousel_v2" />
+          </div>
+          <div class="field">
+            <label>utm_term (optional keyword)</label>
+            <input type="text" id="utmTerm" placeholder="technical seo audit" />
+          </div>
+        </div>
+        <div class="output-box" id="utmOutput"></div>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:12px;">
+          <button class="btn primary" id="copyUtm">Copy Clean URL</button>
+          <span class="subtitle" id="copyStatus">Automatically lowercases and slugifies parameters to prevent fragmented GA4 reporting.</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Theme toggle
+    const themeToggle = document.getElementById("themeToggle");
+    if (localStorage.getItem("go-theme") === "light") document.body.classList.add("light");
+    themeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      localStorage.setItem("go-theme", document.body.classList.contains("light") ? "light" : "dark");
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Sample audit findings
+    const findings = [
+      { severity: "CRITICAL", category: "SEO", title: "Missing meta description", rec: "Write a 120–155 char meta description with target keyword & CTA.", ie: "High / Low" },
+      { severity: "HIGH", category: "Security", title: "Missing Content-Security-Policy (CSP)", rec: "Deploy a restrictive CSP header to mitigate XSS risks.", ie: "High / Medium" },
+      { severity: "HIGH", category: "UX/A11y", title: "Images missing alt text (2 of 3)", rec: "Add descriptive alt attributes for screen readers & image SEO.", ie: "High / Low" },
+      { severity: "HIGH", category: "SEO", title: "Missing canonical URL tag", rec: "Add self-referencing <link rel=\"canonical\"> to prevent duplicate indexing.", ie: "Medium / Low" },
+      { severity: "MEDIUM", category: "SEO", title: "No JSON-LD structured data", rec: "Add Organization / Service schema for rich search snippets.", ie: "Medium / Medium" },
+      { severity: "MEDIUM", category: "UX/A11y", title: "Images missing width/height", rec: "Set explicit dimensions to reduce Cumulative Layout Shift (CLS).", ie: "Medium / Low" },
+      { severity: "LOW", category: "SEO", title: "Missing Open Graph preview tags", rec: "Add og:title, og:description, and og:image for social sharing.", ie: "Medium / Low" },
+    ];
+    const sevFilter = document.getElementById("severityFilter");
+    function renderFindings() {
+      const val = sevFilter.value;
+      const rows = findings.filter(f => val === "ALL" || f.severity === val);
+      document.getElementById("auditRows").innerHTML = rows.map(f => `
+        <tr>
+          <td><span class="badge sev-${f.severity}">${f.severity}</span></td>
+          <td>${f.category}</td>
+          <td><strong>${f.title}</strong></td>
+          <td>${f.rec}</td>
+          <td>${f.ie}</td>
+        </tr>`).join("");
+    }
+    sevFilter.addEventListener("change", renderFindings);
+    renderFindings();
+
+    // Attribution Lab
+    const attributionData = {
+      position_based: {
+        label: "U-Shaped (40/20/40)",
+        insight: "Balances top-of-funnel discovery (SEO, LinkedIn) with bottom-of-funnel closers (Paid Search, Email). Ideal baseline for B2B consulting.",
+        shares: { "Paid Search": 29.5, "SEO": 26.8, "Email": 18.4, "LinkedIn Ads": 15.1, "Retargeting": 10.2 }
+      },
+      first_touch: {
+        label: "First-Touch",
+        insight: "Credits 100% of revenue to the channel that first introduced the buyer. Highlights demand-generation engines like SEO and LinkedIn Ads.",
+        shares: { "SEO": 38.2, "LinkedIn Ads": 26.5, "Paid Search": 22.1, "Email": 8.2, "Retargeting": 5.0 }
+      },
+      last_touch: {
+        label: "Last-Touch",
+        insight: "Credits 100% of revenue to the final click before conversion. Over-indexes on branded search, email, and retargeting.",
+        shares: { "Paid Search": 36.4, "Email": 27.6, "Retargeting": 16.5, "SEO": 13.0, "LinkedIn Ads": 6.5 }
+      },
+      linear: {
+        label: "Linear",
+        insight: "Splits credit equally across every touchpoint. Useful when all nurture steps contribute similarly along a long sales cycle.",
+        shares: { "Paid Search": 26.2, "SEO": 24.4, "Email": 21.0, "LinkedIn Ads": 16.2, "Retargeting": 12.2 }
+      },
+      time_decay: {
+        label: "Time-Decay (7d half-life)",
+        insight: "Weights recent touches higher using exponential decay. Best for short-to-medium promo cycles and product launches.",
+        shares: { "Paid Search": 32.1, "Email": 24.3, "Retargeting": 14.8, "SEO": 17.5, "LinkedIn Ads": 11.3 }
+      }
+    };
+    let activeModel = "position_based";
+    const modelButtons = document.getElementById("modelButtons");
+    function renderAttribution() {
+      modelButtons.innerHTML = Object.entries(attributionData).map(([k, v]) =>
+        `<button class="btn ${k === activeModel ? "primary" : ""}" data-model="${k}">${v.label}</button>`
+      ).join("");
+      modelButtons.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+        activeModel = b.dataset.model;
+        renderAttribution();
+      }));
+      const model = attributionData[activeModel];
+      const sorted = Object.entries(model.shares).sort((a, b) => b[1] - a[1]);
+      document.getElementById("attributionBars").innerHTML = sorted.map(([ch, pct]) => `
+        <div class="bar-row">
+          <div class="bar-head"><strong>${ch}</strong><span>${pct.toFixed(1)}% ($${(284.5 * pct).toFixed(0)})</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct * 2.2}%"></div></div>
+        </div>`).join("");
+      document.getElementById("modelInsight").textContent = model.insight;
+    }
+    renderAttribution();
+
+    // ROI Simulator
+    const fmt = n => "$" + Math.round(n).toLocaleString();
+    const ids = ["inSpend", "inCpc", "inCvr", "inAov", "inMargin", "inRetention"];
+    function calcRoi() {
+      const spend = +document.getElementById("inSpend").value;
+      const cpc = +document.getElementById("inCpc").value;
+      const cvr = +document.getElementById("inCvr").value / 100;
+      const aov = +document.getElementById("inAov").value;
+      const margin = +document.getElementById("inMargin").value / 100;
+      const retention = +document.getElementById("inRetention").value;
+
+      document.getElementById("lblSpend").textContent = fmt(spend);
+      document.getElementById("lblCpc").textContent = "$" + cpc.toFixed(2);
+      document.getElementById("lblCvr").textContent = (cvr * 100).toFixed(1) + "%";
+      document.getElementById("lblAov").textContent = fmt(aov);
+      document.getElementById("lblMargin").textContent = Math.round(margin * 100) + "%";
+      document.getElementById("lblRetention").textContent = retention;
+
+      const clicks = spend / cpc;
+      const conversions = clicks * cvr;
+      const revenue = conversions * aov;
+      const roas = revenue / spend;
+      const beRoas = 1 / margin;
+      const cac = conversions > 0 ? spend / conversions : 0;
+      const ltv = aov * margin;
+      const ratio = cac > 0 ? ltv / cac : 0;
+      const grossProfit = revenue * margin - spend;
+      const payback = ltv > 0 ? (cac / (ltv / retention)) : 0;
+
+      document.getElementById("outVolume").textContent = `${Math.round(clicks).toLocaleString()} / ${Math.round(conversions)}`;
+      document.getElementById("outRev").textContent = fmt(revenue);
+      document.getElementById("outRoas").textContent = roas.toFixed(2) + "x";
+      document.getElementById("outRoas").className = "metric " + (roas >= beRoas ? "ok" : "danger");
+      document.getElementById("outBeRoas").textContent = `Break-even ROAS: ${beRoas.toFixed(2)}x`;
+      document.getElementById("outCacLtv").textContent = `${fmt(cac)} / ${fmt(ltv)}`;
+      document.getElementById("outRatio").textContent = `LTV:CAC = ${ratio.toFixed(2)}x`;
+      document.getElementById("outProfit").textContent = (grossProfit >= 0 ? "+" : "") + fmt(grossProfit);
+      document.getElementById("outProfit").className = "metric " + (grossProfit >= 0 ? "ok" : "danger");
+      document.getElementById("outPayback").textContent = payback.toFixed(1) + " mo";
+    }
+    ids.forEach(id => document.getElementById(id).addEventListener("input", calcRoi));
+    calcRoi();
+
+    // UTM Builder
+    const utmIds = ["utmBase", "utmSource", "utmMedium", "utmCampaign", "utmContent", "utmTerm"];
+    const slug = s => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    function buildUtm() {
+      const base = document.getElementById("utmBase").value.trim() || "https://example.com";
+      try {
+        const url = new URL(base);
+        const mapping = {
+          utm_source: slug(document.getElementById("utmSource").value),
+          utm_medium: slug(document.getElementById("utmMedium").value),
+          utm_campaign: slug(document.getElementById("utmCampaign").value),
+          utm_content: slug(document.getElementById("utmContent").value),
+          utm_term: slug(document.getElementById("utmTerm").value),
+        };
+        Object.entries(mapping).forEach(([k, v]) => { if (v) url.searchParams.set(k, v); });
+        document.getElementById("utmOutput").textContent = url.toString();
+      } catch {
+        document.getElementById("utmOutput").textContent = "Please enter a valid URL starting with https://";
+      }
+    }
+    utmIds.forEach(id => document.getElementById(id).addEventListener("input", buildUtm));
+    document.getElementById("copyUtm").addEventListener("click", async () => {
+      const text = document.getElementById("utmOutput").textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById("copyStatus").textContent = "Copied to clipboard!";
+        setTimeout(() => document.getElementById("copyStatus").textContent = "Automatically lowercases and slugifies parameters.", 2000);
+      } catch {
+        document.getElementById("copyStatus").textContent = "Select and copy manually from the box above.";
+      }
+    });
+    buildUtm();
+  </script>
+</body>
+</html>
