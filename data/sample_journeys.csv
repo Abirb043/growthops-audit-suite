@@ -1,0 +1,21 @@
+journey_id,touchpoints,conversion_value,days_ago
+J001,SEO|LinkedIn Ads|Paid Search|Email,1450,21|14|5|0
+J002,Paid Search|Retargeting,620,6|0
+J003,SEO|Email,980,9|0
+J004,LinkedIn Ads|Paid Search|Retargeting|Email,2100,18|10|3|0
+J005,SEO|SEO|Paid Search,840,15|7|0
+J006,Paid Search,490,0
+J007,LinkedIn Ads|SEO|Email,1750,20|8|0
+J008,SEO|Retargeting|Paid Search,1120,12|4|0
+J009,Email,550,0
+J010,SEO|LinkedIn Ads|Email|Paid Search,2400,25|16|6|0
+J011,Paid Search|Email,760,5|0
+J012,LinkedIn Ads|Retargeting,1320,11|0
+J013,SEO|Paid Search|Email,1050,14|6|0
+J014,SEO|LinkedIn Ads|Paid Search,1680,19|9|0
+J015,Retargeting|Email,640,3|0
+J016,SEO|Paid Search|Retargeting,1290,13|5|0
+J017,LinkedIn Ads|Email,1540,10|0
+J018,SEO|Email|Paid Search,1180,16|7|0
+J019,Paid Search|Retargeting|Email,890,8|3|0
+J020,SEO|LinkedIn Ads|Retargeting|Paid Search,2210,22|12|4|0
